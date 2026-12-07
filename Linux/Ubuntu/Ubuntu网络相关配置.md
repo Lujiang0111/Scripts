@@ -1,16 +1,16 @@
-# Ubuntu设置静态IP地址
+# Ubuntu网络相关配置
 
-## 通过Netplan设置
+## 设置静态IP地址和路由
 
-### 编辑Netplan配置文件
+**注意**：必须先禁用`cloud-init`，否则配置文件重启后会被恢复
 
-在`/etc/netplan/`目录中寻找或创建`.yaml` 格式的文件，比如 `00-installer-config.yaml`，使用你喜欢的文本编辑器进行编辑。
+编辑Netplan配置文件：
 
 ```shell
 vim /etc/netplan/00-installer-config.yaml
 ```
 
-编辑文件以包含类似以下内容的配置（替换成你的实际网络配置）：
+添加自定义设置：
 
 ```yaml
 network:
@@ -30,20 +30,17 @@ network:
         - to: ::/0
           via: fd08::21
           on-link: true
+        - to: 10.0.0.0/8
+          via: 192.165.52.1
+        - to: 192.165.52.0/24
+          via: 192.165.52.1
       nameservers:
         addresses: [172.28.8.21, fd08::21]
         search: []
 ```
 
-- 实现操作：
-  - 关闭DHCPv4
-  - 关闭DHVPv6
-  - 关闭RA
-
-#### 4. 应用配置
-
-保存文件后，使用以下命令应用配置：
+保存文件后，使用以下命令测试并应用配置：
 
 ```shell
-netplan apply
+netplan try
 ```
