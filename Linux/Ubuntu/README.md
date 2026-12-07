@@ -13,7 +13,7 @@
     sudo touch /target/etc/cloud/cloud-init.disabled
     ```
 
-1. 输入`exit`返回安装界面，再点击**Reboot Now**。
+1. 按`Ctrl`+`Alt`+`F1`返回安装界面，再点击**Reboot Now**。
 
 ### 方法二：安装、重启完成后禁用
 
