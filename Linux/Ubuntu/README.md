@@ -10,7 +10,7 @@
 1. 在新系统的挂载目录`/target`中创建禁用标记文件：
 
     ```shell
-    touch /target/etc/cloud/cloud-init.disabled
+    sudo touch /target/etc/cloud/cloud-init.disabled
     ```
 
 1. 输入`exit`返回安装界面，再点击**Reboot Now**。
