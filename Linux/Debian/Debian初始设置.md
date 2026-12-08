@@ -12,6 +12,13 @@ vim ~/.vimrc
 
 ```shell
 set mouse=
+set number
+set ruler
+set incsearch
+set hlsearch
+
+syntax on
+filetype plugin indent on
 ```
 
 ## 将用户加入`sudo`组
