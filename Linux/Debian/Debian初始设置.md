@@ -12,8 +12,6 @@ vim ~/.vimrc
 
 ```shell
 set mouse=
-set number
-set ruler
 set incsearch
 set hlsearch
 
