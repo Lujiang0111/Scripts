@@ -118,7 +118,14 @@ endif()
 # 编译前操作
 add_custom_target(
     ${PROJECT_NAME}_prebuild
-    COMMAND ${CMAKE_COMMAND} -E env python3 ${CMAKE_CURRENT_SOURCE_DIR}/prebuild.py --os_name ${os_name} --os_arch ${os_arch} --dep_dir ${dep_dir} --lib_base_dir ${prebuild_lib_base_dir} --libs ${prebuild_libs}
+    COMMAND ${CMAKE_COMMAND} -E env python3
+    ${CMAKE_CURRENT_SOURCE_DIR}/prebuild.py
+    --os_name=${os_name}
+    --os_arch=${os_arch}
+    --dep_dir=${dep_dir}
+    --lib_base_dir=${prebuild_lib_base_dir}
+    --libs=${prebuild_libs}
+    VERBATIM
 )
 
 add_dependencies(${PROJECT_NAME} ${PROJECT_NAME}_prebuild)
@@ -126,5 +133,14 @@ add_dependencies(${PROJECT_NAME} ${PROJECT_NAME}_prebuild)
 # 编译后操作
 add_custom_command(
     TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E env python3 ${CMAKE_CURRENT_SOURCE_DIR}/postbuild.py --os_name ${os_name} --os_arch ${os_arch} --bin_dir ${bin_dir} --include_dir ${CMAKE_CURRENT_SOURCE_DIR}/include --lib_base_dir ${postbuild_lib_base_dir} --project_name ${PROJECT_NAME} --project_version ${PROJECT_VERSION}
+    COMMAND ${CMAKE_COMMAND} -E env python3
+    ${CMAKE_CURRENT_SOURCE_DIR}/postbuild.py
+    --os_name=${os_name}
+    --os_arch=${os_arch}
+    --bin_dir=${bin_dir}
+    --include_dir=${CMAKE_CURRENT_SOURCE_DIR}/include
+    --lib_base_dir=${postbuild_lib_base_dir}
+    --project_name=${PROJECT_NAME}
+    --project_version=${PROJECT_VERSION}
+    VERBATIM
 )
