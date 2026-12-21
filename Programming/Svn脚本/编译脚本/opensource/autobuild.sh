@@ -17,7 +17,7 @@ project=ffmpeg
 version=8.1.2
 full_version=v${version}-release
 
-install_root_dir=/home/install
+install_root_dir=~/install
 install_project_dir=${install_root_dir}/${project}
 install_version_dir=${install_project_dir}/${full_version}
 

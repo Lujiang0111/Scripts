@@ -71,7 +71,7 @@
 + 编译命令：
 
     ```shell
-    ./configure --prefix=/home/Install/FFmpeg --toolchain=msvc --arch=x86_64 \
+    ./configure --prefix=~/install/FFmpeg --toolchain=msvc --arch=x86_64 \
     --enable-shared --disable-static --disable-doc \
     --enable-debug --disable-optimizations --disable-asm --disable-stripping \
     --enable-avresample --disable-autodetect
@@ -86,7 +86,7 @@
 + 编译命令：
 
     ```shell
-    ./configure --prefix=/home/Install/FFmpeg --toolchain=msvc --arch=x86_64 \
+    ./configure --prefix=~/install/FFmpeg --toolchain=msvc --arch=x86_64 \
     --enable-shared --disable-static --disable-programs --disable-doc \
     --enable-debug --disable-asm --disable-stripping \
     --enable-avresample
