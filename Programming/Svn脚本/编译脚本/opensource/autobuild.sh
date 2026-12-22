@@ -103,11 +103,11 @@ mkdir -p "${dep_dir}"
 function PrepareSoDep() {
     mkdir -p "${dep_dir}/$1"
     if [ -d "$2/linux/${os_id}${os_version_id}/${os_arch}" ]; then
-        \cp -r "$2/linux/${os_id}${os_version_id}/${os_arch}"/* "${dep_dir}/$1"
+        \cp -Rf "$2/linux/${os_id}${os_version_id}/${os_arch}"/* "${dep_dir}/$1"
     elif [ -d "$2/linux/${os_version}/${os_arch}" ]; then
-        \cp -r "$2/linux/${os_version}/${os_arch}"/* "${dep_dir}/$1"
+        \cp -Rf "$2/linux/${os_version}/${os_arch}"/* "${dep_dir}/$1"
     elif [ -d "$2/linux/${os_version_default}/${os_arch}" ]; then
-        \cp -r "$2/linux/${os_version_default}/${os_arch}"/* "${dep_dir}/$1"
+        \cp -Rf "$2/linux/${os_version_default}/${os_arch}"/* "${dep_dir}/$1"
     else
         echo -e "Could not find $1"
         return
@@ -132,11 +132,11 @@ function PrepareSoDep() {
 function PrepareADep() {
     mkdir -p "${dep_dir}/$1"
     if [ -d "$2/linux/${os_id}${os_version_id}/${os_arch}" ]; then
-        \cp -r "$2/linux/${os_id}${os_version_id}/${os_arch}"/* "${dep_dir}/$1"
+        \cp -Rf "$2/linux/${os_id}${os_version_id}/${os_arch}"/* "${dep_dir}/$1"
     elif [ -d "$2/linux/${os_version}/${os_arch}" ]; then
-        \cp -r "$2/linux/${os_version}/${os_arch}"/* "${dep_dir}/$1"
+        \cp -Rf "$2/linux/${os_version}/${os_arch}"/* "${dep_dir}/$1"
     elif [ -d "$2/linux/${os_version_default}/${os_arch}" ]; then
-        \cp -r "$2/linux/${os_version_default}/${os_arch}"/* "${dep_dir}/$1"
+        \cp -Rf "$2/linux/${os_version_default}/${os_arch}"/* "${dep_dir}/$1"
     else
         echo -e "Could not find $1"
         return
@@ -156,35 +156,43 @@ PrepareSoDep "uavs3d" "${shell_dir}/../../../../../../../../Versions/Baselib/uav
 PrepareSoDep "opencore-amr" "${shell_dir}/../../../../../../../../Versions/Baselib/opencore-amr/v0.1.3"
 PrepareSoDep "vo-amrwbenc" "${shell_dir}/../../../../../../../../Versions/Baselib/vo-amrwbenc/v0.1.3"
 PrepareSoDep "opus" "${shell_dir}/../../../../../../../../Versions/Baselib/opus/v1.6.1"
-PrepareSoDep "zvbi" "${shell_dir}/../../../../../../../../Versions/Baselib/zvbi/v0.2.45"
 
-export PKG_CONFIG_PATH=${dep_dir}/zimg/lib/pkgconfig:${dep_dir}/opencv/lib/pkgconfig:${dep_dir}/davs2/lib/pkgconfig:${dep_dir}/uavs3d/lib/pkgconfig:${dep_dir}/opencore-amr/lib/pkgconfig:${dep_dir}/vo-amrwbenc/lib/pkgconfig:${dep_dir}/opus/lib/pkgconfig:${dep_dir}/zvbi/lib/pkgconfig:${PKG_CONFIG_PATH}
+export PKG_CONFIG_PATH=${dep_dir}/zimg/lib/pkgconfig:${dep_dir}/opencv/lib/pkgconfig:${dep_dir}/davs2/lib/pkgconfig:${dep_dir}/uavs3d/lib/pkgconfig:${dep_dir}/opencore-amr/lib/pkgconfig:${dep_dir}/vo-amrwbenc/lib/pkgconfig:${dep_dir}/opus/lib/pkgconfig:${PKG_CONFIG_PATH}
+config_cflags="-I${dep_dir}/zimg/include -I${dep_dir}/opencv/include/opencv4 -I${dep_dir}/davs2/include -I${dep_dir}/uavs3d/include -I${dep_dir}/opencore-amr/include -I${dep_dir}/vo-amrwbenc/include -I${dep_dir}/opus/include/opus"
+config_ldflags="-L${dep_dir}/zimg/lib -L${dep_dir}/opencv/lib -L${dep_dir}/davs2/lib -L${dep_dir}/uavs3d/lib -L${dep_dir}/opencore-amr/lib -L${dep_dir}/vo-amrwbenc/lib -L${dep_dir}/opus/lib"
+config_external_libs="--disable-iconv --enable-zlib --enable-libxml2 --enable-openssl \
+--enable-libzimg --enable-libopencv --enable-libdavs2 --enable-libuavs3d \
+--enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libvo-amrwbenc --enable-libopus"
+config_extra_libs=""
 
-config_cflags="-I${dep_dir}/zimg/include -I${dep_dir}/opencv/include/opencv4 -I${dep_dir}/davs2/include -I${dep_dir}/uavs3d/include -I${dep_dir}/opencore-amr/include -I${dep_dir}/vo-amrwbenc/include -I${dep_dir}/opus/include/opus -I${dep_dir}/zvbi/include"
-config_ldflags="-L${dep_dir}/zimg/lib -L${dep_dir}/opencv/lib -L${dep_dir}/davs2/lib -L${dep_dir}/uavs3d/lib -L${dep_dir}/opencore-amr/lib -L${dep_dir}/vo-amrwbenc/lib -L${dep_dir}/opus/lib -L${dep_dir}/zvbi/lib"
+# zvbi
+if [[ "${os_id}" == "centos" ]] || [[ "${os_id}" == "ubuntu" ]]; then
+    PrepareSoDep "zvbi" "${shell_dir}/../../../../../../../../Versions/Baselib/zvbi/v0.2.45"
+    export PKG_CONFIG_PATH=${dep_dir}/zvbi/lib/pkgconfig:${PKG_CONFIG_PATH}
+    config_cflags="-I${dep_dir}/zvbi/include "${config_cflags}
+    config_ldflags="-L${dep_dir}/zvbi/lib "${config_ldflags}
+    config_external_libs="--enable-libzvbi "${config_external_libs}
+fi
 
+# openssl
 if { [[ "${os_id}" == "ubuntu" ]] && VersionGe "${os_version_id}" "26"; } ||
+    { [[ "${os_id}" == "debian" ]] && VersionGe "${os_version_id}" "13"; } ||
     { [[ "${os_id}" == "openeuler" ]] && VersionGe "${os_version_id}" "24"; }; then
     :
 else
     PrepareSoDep "openssl" "${shell_dir}/../../../../../../../../Versions/Baselib/openssl/v3.5.5"
     export PKG_CONFIG_PATH=${dep_dir}/openssl/lib/pkgconfig:${PKG_CONFIG_PATH}
-
     config_cflags="-I${dep_dir}/openssl/include "${config_cflags}
     config_ldflags="-L${dep_dir}/openssl/lib "${config_ldflags}
 fi
 
-config_external_libs="--disable-iconv --enable-zlib --enable-libxml2 --enable-openssl \
---enable-libzimg --enable-libopencv --enable-libdavs2 --enable-libuavs3d \
---enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libvo-amrwbenc --enable-libopus \
---enable-libzvbi"
-
+# alsa
 if [[ "${os_id}" == "ubuntu" ]]; then
     config_external_libs="--enable-alsa "${config_external_libs}
 fi
 
-config_extra_libs=""
-if [[ "${os_id}" == "centos" ]]; then
+# extra libs
+if [[ "${os_id}" == "centos" ]] || [[ "${os_id}" == "kylin" ]]; then
     config_extra_libs="-lm "${config_extra_libs}
 fi
 

@@ -103,11 +103,11 @@ mkdir -p "${dep_dir}"
 function PrepareSoDep() {
     mkdir -p "${dep_dir}/$1"
     if [ -d "$2/linux/${os_id}${os_version_id}/${os_arch}" ]; then
-        \cp -r "$2/linux/${os_id}${os_version_id}/${os_arch}"/* "${dep_dir}/$1"
+        \cp -Rf "$2/linux/${os_id}${os_version_id}/${os_arch}"/* "${dep_dir}/$1"
     elif [ -d "$2/linux/${os_version}/${os_arch}" ]; then
-        \cp -r "$2/linux/${os_version}/${os_arch}"/* "${dep_dir}/$1"
+        \cp -Rf "$2/linux/${os_version}/${os_arch}"/* "${dep_dir}/$1"
     elif [ -d "$2/linux/${os_version_default}/${os_arch}" ]; then
-        \cp -r "$2/linux/${os_version_default}/${os_arch}"/* "${dep_dir}/$1"
+        \cp -Rf "$2/linux/${os_version_default}/${os_arch}"/* "${dep_dir}/$1"
     else
         echo -e "Could not find $1"
         return
@@ -132,11 +132,11 @@ function PrepareSoDep() {
 function PrepareADep() {
     mkdir -p "${dep_dir}/$1"
     if [ -d "$2/linux/${os_id}${os_version_id}/${os_arch}" ]; then
-        \cp -r "$2/linux/${os_id}${os_version_id}/${os_arch}"/* "${dep_dir}/$1"
+        \cp -Rf "$2/linux/${os_id}${os_version_id}/${os_arch}"/* "${dep_dir}/$1"
     elif [ -d "$2/linux/${os_version}/${os_arch}" ]; then
-        \cp -r "$2/linux/${os_version}/${os_arch}"/* "${dep_dir}/$1"
+        \cp -Rf "$2/linux/${os_version}/${os_arch}"/* "${dep_dir}/$1"
     elif [ -d "$2/linux/${os_version_default}/${os_arch}" ]; then
-        \cp -r "$2/linux/${os_version_default}/${os_arch}"/* "${dep_dir}/$1"
+        \cp -Rf "$2/linux/${os_version_default}/${os_arch}"/* "${dep_dir}/$1"
     else
         echo -e "Could not find $1"
         return
@@ -149,8 +149,9 @@ function PrepareADep() {
     fi
 }
 
-if [[ "${os_id}" == "ubuntu" && "${os_version_id}" == "26.04" ]] ||
-    [[ "${os_id}" == "openeuler" && "${os_version_id}" == "24.03" ]]; then
+if { [[ "${os_id}" == "ubuntu" ]] && VersionGe "${os_version_id}" "26"; } ||
+    { [[ "${os_id}" == "debian" ]] && VersionGe "${os_version_id}" "13"; } ||
+    { [[ "${os_id}" == "openeuler" ]] && VersionGe "${os_version_id}" "24"; }; then
     openssl_cmake_cmd=""
 else
     PrepareADep "openssl" "${shell_dir}/../../../../../../../../Versions/Baselib/openssl/v3.5.5"
@@ -196,6 +197,13 @@ if [ -d "${install_version_dir}/lib64" ]; then
     lib_dir=${install_version_dir}/lib64
 elif [ -d "${install_version_dir}/lib" ]; then
     lib_dir=${install_version_dir}/lib
+fi
+
+copy_dep_so_file=false
+if [ "${copy_dep_so_file}" = "true" ]; then
+    find "${dep_dir}" -type f -name "*.so*" | while read -r so_file; do
+        cp -f "${so_file}" "${lib_dir}/"
+    done
 fi
 
 if [ -n "${lib_dir}" ]; then
